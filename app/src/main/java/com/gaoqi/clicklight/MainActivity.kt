@@ -84,7 +84,14 @@ class MainActivity : Activity() {
     private fun vibrate(on: Boolean) {
         val v = getSystemService(Vibrator::class.java)
         if (v != null && v.hasVibrator()) {
-            v.vibrate(VibrationEffect.createOneShot(if (on) 18 else 12, if (on) 255 else 180))
+            // a firm "thunk" then a small rebound, like a rocker hitting its stop.
+            // Long enough that the system doesn't swap it for its faint built-in tap effect.
+            val effect = if (on) VibrationEffect.createWaveform(longArrayOf(0, 45, 30, 22), intArrayOf(0, 255, 0, 170), -1)
+                         else VibrationEffect.createWaveform(longArrayOf(0, 40, 30, 18), intArrayOf(0, 230, 0, 140), -1)
+            val attrs = android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+            @Suppress("DEPRECATION") v.vibrate(effect, attrs)
         } else switch.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
     }
 
